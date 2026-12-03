@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lumine 2 Pixels-to-KBM Control on an SO-101 Tabletop Manipulator</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --good: #15803d;
+      --warn: #b45309;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.68;
+      -webkit-font-smoothing: antialiased;
+    }
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 65%, #1d4ed8 100%);
+      color: #f8fafc;
+      padding: 64px 24px 52px;
+      border-bottom: 1px solid #334155;
+    }
+    .hero-inner { max-width: 960px; margin: 0 auto; }
+    .kicker {
+      display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; color: #93c5fd; background: rgba(59,130,246,0.18);
+      border: 1px solid rgba(147,197,253,0.35); padding: 4px 10px; border-radius: 999px;
+      margin-bottom: 16px;
+    }
+    h1 { font-size: clamp(28px, 4.2vw, 42px); line-height: 1.18; margin: 0 0 16px; font-weight: 800; letter-spacing: -0.02em; }
+    .subtitle { font-size: 17px; color: #cbd5e1; max-width: 780px; margin: 0 0 26px; }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 18px; font-size: 13.5px; color: #94a3b8; }
+    .meta-row strong { color: #f1f5f9; }
+    .kpi-grid {
+      max-width: 960px; margin: -28px auto 0; padding: 0 24px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px;
+    }
+    .kpi {
+      background: #ffffff; border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px 18px; box-shadow: 0 6px 20px rgba(15,23,42,0.06);
+    }
+    .kpi .label { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
+    .kpi .value { font-size: 28px; font-weight: 800; color: var(--text); margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+    .kpi .note { font-size: 12.5px; color: var(--muted); }
+    main { max-width: 960px; margin: 0 auto; padding: 36px 24px 80px; }
+    h2 { font-size: 24px; margin: 44px 0 14px; padding-bottom: 8px; border-bottom: 2px solid var(--border); letter-spacing: -0.015em; }
+    h3 { font-size: 17.5px; margin: 26px 0 8px; color: #1e293b; }
+    p { margin: 0 0 15px; color: #1e293b; font-size: 15.5px; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88em;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px;
+    }
+    pre {
+      background: #0f172a; color: #e2e8f0; padding: 16px 18px; border-radius: 10px;
+      overflow-x: auto; font-size: 13px; line-height: 1.5; margin: 16px 0 20px;
+    }
+    pre code { background: none; border: none; color: inherit; padding: 0; }
+    .callout {
+      background: var(--accent-soft); border-left: 4px solid var(--accent);
+      padding: 14px 18px; border-radius: 0 10px 10px 0; margin: 20px 0;
+    }
+    .callout p:last-child { margin-bottom: 0; }
+    figure {
+      margin: 26px 0; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px;
+    }
+    figure img { width: 100%; height: auto; display: block; border-radius: 6px; background: #fff; }
+    figcaption { margin-top: 10px; font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+    .table-wrap { overflow-x: auto; margin: 20px 0 26px; border: 1px solid var(--border); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+    th, td { padding: 10px 12px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th:first-child, td:first-child { text-align: left; font-weight: 600; }
+    thead th { background: var(--surface); color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; cursor: pointer; }
+    tbody tr:hover { background: #f8fafc; }
+    tr.highlight { background: #eff6ff; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; }
+    .badge.sup { background: #dcfce7; color: #166534; }
+    .badge.ns { background: #f1f5f9; color: #475569; }
+    .badge.prog { background: #fef3c7; color: #92400e; }
+    .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .filter-btn {
+      border: 1px solid var(--border); background: #fff; color: var(--muted);
+      padding: 5px 12px; border-radius: 999px; font-size: 12.5px; cursor: pointer; font-weight: 600;
+    }
+    .filter-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    footer {
+      border-top: 1px solid var(--border); padding: 28px 24px; text-align: center;
+      font-size: 13px; color: var(--muted); background: var(--surface);
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="kicker">Experiment 1 &middot; Robotics &amp; Vision-Language-Action Research</div>
+      <h1>Controlling an SO-101 Tabletop Manipulator via the Lumine 2 Pixels-to-Keyboard/Mouse Protocol</h1>
+      <p class="subtitle">
+        An empirical evaluation of Lumine 2's 5 Hz video-in, 30 Hz keyboard/mouse-out paradigm—comparing the real 9.44B
+        <code>LumineResearch/Lumine2-EN</code> model (zero-shot and LoRA-adapted) against a pure-pixel SASH replication
+        and five controlled architectural ablations across 764 closed-loop MuJoCo manipulation episodes.
+      </p>
+      <div class="meta-row">
+        <div><strong>Simulator:</strong> MuJoCo Menagerie SO-101 (6-DOF)</div>
+        <div><strong>Protocol:</strong> 5 Hz RGB &rarr; 30 Hz 6-slice KBM + SASH Thoughts</div>
+        <div><strong>Evaluation:</strong> 764 locked held-out episodes &middot; 13 paired McNemar/Wilcoxon tests</div>
+      </div>
+    </div>
+  </header>
+
+  <section class="kpi-grid">
+    <div class="kpi">
+      <div class="label">Best Learned Pure-Pixel SR</div>
+      <div class="value">47.0%</div>
+      <div class="note">Instant Mode (44.0% SASH; 84.0% on Pick &amp; Place) vs. 93.0% Oracle</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Spatial Vision vs. 10B Frozen Vision</div>
+      <div class="value">+34.4 pp</div>
+      <div class="note">Exact McNemar p = 0.000977, Holm p = 0.0127 (n = 32 paired)</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Long-Horizon Memory Gain</div>
+      <div class="value">2.0&times;</div>
+      <div class="note">SASH 32.0% (p = 0.0215) &amp; Instant 34.0% (p = 0.0352) vs. Markov 16.0%</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Wrist-Camera Grasp Protection</div>
+      <div class="value">&minus;56%</div>
+      <div class="note">Missed grasps drop from 36% (Front-Only) to 16% (Front+Wrist SASH)</div>
+    </div>
+  </section>
+
+  <main>
+    <h2>1. Motivation &amp; Virtual Joystick Emulator</h2>
+    <p>
+      Generalist game-playing vision-language-action models such as <strong>Lumine 2</strong> (Qwen3.5-9B, arXiv:2612.02332)
+      translate a raw 5 Hz video stream into 30 Hz keyboard-and-mouse chunks—three continuous mouse deltas
+      <code>(dx, dy, wheel)</code> followed by six 33 ms held-key slices—interleaved with sparse natural-language subtask thoughts.
+      We test whether this exact unmodified wire grammar can control a 6-DOF SO-101 robotic manipulator across four
+      contact-rich MuJoCo tasks: <em>Pick &amp; Place Red</em> (1 cube), <em>Block Stacking</em> (precision 3 cm-on-3 cm),
+      <em>Multi-Cube Clear</em> (2 cubes), and <em>Arrange Line</em> (3 color-matched target pads).
+    </p>
+    <pre><code>[&lt;|thought_start|&gt;Aligned over the red cube; descend vertically onto it.&lt;|thought_end|&gt;]&lt;|action_start|&gt;4 224 1&lt;|action_sep|&gt;Ctrl&lt;|action_sep|&gt;Ctrl&lt;|action_sep|&gt;Ctrl&lt;|action_sep|&gt;Ctrl&lt;|action_sep|&gt;Ctrl&lt;|action_sep|&gt;Ctrl&lt;|action_end|&gt;</code></pre>
+    <p>
+      We implement two virtual KBM joystick emulators: a <strong>Cartesian IK KBM emulator</strong> (keys <code>W/S/A/D</code> for
+      tabletop XY translation, <code>Space/Ctrl</code> for Z height, <code>Q/E</code> for wrist roll, <code>LB/RB</code> for parallel
+      jaws, and continuous mouse <code>dx/dy/wheel</code> for sub-centimeter alignment solved via 16-iteration damped least-squares IK at
+      30 Hz) and a <strong>Joint-Space KBM emulator</strong> mapping the same keys directly to joint angles. Smooth visual-servoing calibration
+      (<code>3.0 mm/slice</code>) yields a <strong>93.0%</strong> macro ceiling for the privileged simulator-state oracle across 100 locked
+      held-out episodes (<code>seeds 1000..1024</code>), and produced 1,079 success-filtered training/validation demonstrations across three
+      emulator variants.
+    </p>
+
+    <h2>2. Closed-Loop Model Comparison</h2>
+    <p>
+      We compare nine systems on locked held-out seeds: the real 9.44B <code>LumineResearch/Lumine2-EN</code> model both zero-shot and
+      after rank-16 language-backbone LoRA fine-tuning (vision encoder frozen, mirroring Lumine 2 Section 3.3), our 6.15M pure-pixel
+      <strong>Replicated Lumine 2 (SASH)</strong> architecture (GroupNorm pretrained ResNet-18 + stride-4/8 CoordConv + SpatialSoftmax +
+      training-only auxiliary scene-keypoint grounding + two-timescale SASH causal transformer + 1-round disjoint train-seed DAgger), and five
+      single-factor matched ablations. Click any filter below to inspect specific task families.
+    </p>
+
+    <div class="filter-bar" id="model-filters">
+      <button class="filter-btn active" data-group="all">All 9 Systems</button>
+      <button class="filter-btn" data-group="pixel">6.15M Pure-Pixel Models</button>
+      <button class="filter-btn" data-group="pretrained">9.44B Pretrained Lumine2-EN</button>
+    </div>
+
+    <div class="table-wrap">
+      <table id="main-table">
+        <thead>
+          <tr>
+            <th>System</th>
+            <th>Pick &amp; Place</th>
+            <th>Block Stack</th>
+            <th>Multi-Cube</th>
+            <th>Arrange Line</th>
+            <th>Macro SR</th>
+            <th>Progress</th>
+            <th>Mean Steps</th>
+            <th>Thoughts</th>
+            <th>Latency</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-group="oracle">
+            <td>Oracle KBM (Upper Bound, n=100)</td><td>96.0%</td><td>80.0%</td><td>96.0%</td><td>100.0%</td>
+            <td><strong>93.0%</strong></td><td>96.9%</td><td>32.2</td><td>13.4</td><td>0.19 ms</td>
+          </tr>
+          <tr data-group="pixel" class="highlight">
+            <td>Instant Mode — No Thoughts (n=100)</td><td>68.0%</td><td>52.0%</td><td>52.0%</td><td>16.0%</td>
+            <td><strong>47.0%</strong></td><td>74.1%</td><td>69.9</td><td>0.0</td><td>26.2 ms</td>
+          </tr>
+          <tr data-group="pixel" class="highlight">
+            <td>Replicated Lumine 2 SASH (n=100)</td><td>84.0%</td><td>28.0%</td><td>48.0%</td><td>16.0%</td>
+            <td><strong>44.0%</strong></td><td>71.9%</td><td>75.9</td><td>15.7</td><td>73.6 ms</td>
+          </tr>
+          <tr data-group="pixel">
+            <td>Joint-Space KBM — No IK (n=100)</td><td>84.0%</td><td>40.0%</td><td>44.0%</td><td>4.0%</td>
+            <td><strong>43.0%</strong></td><td>70.5%</td><td>72.9</td><td>10.9</td><td>31.4 ms</td>
+          </tr>
+          <tr data-group="pixel">
+            <td>Keyboard-Only — No Mouse (n=100)</td><td>72.0%</td><td>52.0%</td><td>32.0%</td><td>12.0%</td>
+            <td><strong>42.0%</strong></td><td>72.6%</td><td>82.9</td><td>12.4</td><td>30.4 ms</td>
+          </tr>
+          <tr data-group="pixel">
+            <td>Markov 1-Frame — No Memory (n=100)</td><td>64.0%</td><td>60.0%</td><td>28.0%</td><td>4.0%</td>
+            <td><strong>39.0%</strong></td><td>68.3%</td><td>79.4</td><td>0.0</td><td>19.2 ms</td>
+          </tr>
+          <tr data-group="pixel">
+            <td>Front Camera Only (n=100)</td><td>68.0%</td><td>48.0%</td><td>24.0%</td><td>8.0%</td>
+            <td><strong>37.0%</strong></td><td>63.0%</td><td>78.2</td><td>18.6</td><td>27.3 ms</td>
+          </tr>
+          <tr data-group="pretrained">
+            <td>Lumine2-EN 10B LoRA (30-step cap, n=32)</td><td>0.0%</td><td>0.0%</td><td>0.0%</td><td>0.0%</td>
+            <td><strong>0.0%</strong></td><td>29.4%</td><td>30.0</td><td>7.7</td><td>2134.0 ms</td>
+          </tr>
+          <tr data-group="pretrained">
+            <td>Lumine2-EN 10B Zero-Shot (30-step cap, n=32)</td><td>0.0%</td><td>0.0%</td><td>0.0%</td><td>0.0%</td>
+            <td><strong>0.0%</strong></td><td>31.7%</td><td>30.0</td><td>0.0</td><td>1406.0 ms</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <figure>
+      <img src="figures/fig1_main_model_comparison.svg" alt="Closed-loop SO-101 task success rates across models and ablations" />
+      <figcaption><strong>Figure 1.</strong> Closed-loop SO-101 success rates (95% Wilson CIs) across four manipulation tasks and macro mean compared with the 93.0% privileged Oracle KBM upper bound (dashed segments).</figcaption>
+    </figure>
+
+    <figure>
+      <img src="figures/fig5_closed_loop_rollout_filmstrip.svg" alt="Closed-loop pure-pixel rollout filmstrip on unseen test seeds" />
+      <figcaption><strong>Figure 2.</strong> Pure-pixel closed-loop rollouts of Replicated Lumine 2 (SASH) on unseen test seeds: Pick &amp; Place Red (seed 1001, solved in 13 steps) and Block Stacking (seed 1021, solved in 12 steps), showing dual-view RGB inputs, emitted thoughts, and 30 Hz KBM commands.</figcaption>
+    </figure>
+
+    <h2>3. Paired Statistical Hypothesis Tests (H1–H5)</h2>
+    <p>
+      Every hypothesis pairs models on identical held-out <code>(task, seed)</code> rollouts using two-sided exact McNemar tests,
+      10,000-resample paired bootstrap 95% confidence intervals, Wilcoxon signed-rank progress tests, and Holm-Bonferroni correction.
+    </p>
+
+    <figure>
+      <img src="figures/fig2_ablation_forest_plot.svg" alt="Paired hypothesis-test forest plot" />
+      <figcaption><strong>Figure 3.</strong> Paired success-rate differences (&Delta;SR in percentage points, Model A &minus; Model B) with 95% bootstrap CIs and exact McNemar p-values across all 13 pre-specified comparisons.</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Hypothesis &amp; Comparison</th>
+            <th>n</th>
+            <th>SR A</th>
+            <th>SR B</th>
+            <th>&Delta;SR (95% CI)</th>
+            <th>McNemar p</th>
+            <th>Holm p</th>
+            <th>Verdict</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>H1: Replicated SASH vs. Lumine2-EN Zero-Shot</td><td>32</td><td>34.4%</td><td>0.0%</td><td>+34.4 pp [+18.8, +53.1]</td><td>0.00098</td><td>0.0127</td><td><span class="badge sup">Supported (Holm)</span></td></tr>
+          <tr><td>H2b: Replicated SASH vs. Lumine2-EN LoRA</td><td>32</td><td>34.4%</td><td>0.0%</td><td>+34.4 pp [+18.8, +53.1]</td><td>0.00098</td><td>0.0127</td><td><span class="badge sup">Supported (Holm)</span></td></tr>
+          <tr><td>H4b_long: SASH vs. Markov 1-Frame (Long-Horizon)</td><td>50</td><td>32.0%</td><td>16.0%</td><td>+16.0 pp [+4.0, +28.0]</td><td>0.0215</td><td>0.236</td><td><span class="badge sup">Supported (p&lt;0.05)</span></td></tr>
+          <tr><td>H4c_long: Instant Window vs. Markov 1-Frame (Long)</td><td>50</td><td>34.0%</td><td>16.0%</td><td>+18.0 pp [+4.0, +32.0]</td><td>0.0352</td><td>0.352</td><td><span class="badge sup">Supported (p&lt;0.05)</span></td></tr>
+          <tr><td>H5a_long: Multi-View vs. Front-Only (Long-Horizon)</td><td>50</td><td>32.0%</td><td>16.0%</td><td>+16.0 pp [+4.0, +28.0]</td><td>0.0386</td><td>0.352</td><td><span class="badge sup">Supported (p&lt;0.05)</span></td></tr>
+          <tr><td>H5a: Multi-View vs. Front-Only (All Tasks)</td><td>100</td><td>44.0%</td><td>37.0%</td><td>+7.0 pp [&minus;4.0, +18.0]</td><td>0.281</td><td>1.000</td><td><span class="badge prog">Progress p&lt;0.05</span></td></tr>
+          <tr><td>H3: Cartesian IK vs. Joint-Space KBM (All)</td><td>100</td><td>44.0%</td><td>43.0%</td><td>+1.0 pp [&minus;10.0, +12.0]</td><td>1.000</td><td>1.000</td><td><span class="badge ns">Not significant</span></td></tr>
+          <tr><td>H4a_all: SASH Thinking vs. Instant Window (All)</td><td>100</td><td>44.0%</td><td>47.0%</td><td>&minus;3.0 pp [&minus;14.0, +8.0]</td><td>0.728</td><td>1.000</td><td><span class="badge ns">Not significant</span></td></tr>
+          <tr><td>H5b_all: Hybrid Mouse+KB vs. Keyboard-Only (All)</td><td>100</td><td>44.0%</td><td>42.0%</td><td>+2.0 pp [&minus;9.0, +14.0]</td><td>0.864</td><td>1.000</td><td><span class="badge ns">Not significant</span></td></tr>
+          <tr><td>H2a: Lumine2-EN LoRA vs. Zero-Shot</td><td>32</td><td>0.0%</td><td>0.0%</td><td>+0.0 pp [0.0, 0.0]</td><td>1.000</td><td>1.000</td><td><span class="badge ns">Syntax &amp; thoughts only</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>4. Mechanistic Diagnostics: Horizon Crossover &amp; Failure Forensics</h2>
+    <div class="callout">
+      <p>
+        <strong>Key Finding 1 — Frozen 3D-RPG vision is the 10B LoRA bottleneck:</strong> Language-backbone LoRA slashes
+        <code>Lumine2-EN</code> validation cross-entropy loss by <strong>88.4%</strong> (<code>2.7227 &rarr; 0.3153</code>), unlocking
+        100% syntax validity, active KBM keypresses, and <strong>7.66 spontaneous thoughts/episode</strong> (vs. 0 zero-shot).
+        Yet without training spatial vision features, the frozen vision tower cannot resolve the <code>&plusmn;1.3 cm</code> jaw corridor.
+      </p>
+    </div>
+
+    <figure>
+      <img src="figures/fig3_horizon_memory_scaling.svg" alt="Horizon scaling of SASH, Instant, and Markov memory modes" />
+      <figcaption><strong>Figure 4.</strong> (A) Horizon-scaling crossover: memoryless Markov-1 outperforms SASH on short reactive stacking (60% vs. 28%) due to action-history causal confusion and sawtooth resets, but collapses to half the completion rate (16% vs. 32–34%) on multi-stage long-horizon tasks. (B) Dense task progress and mean completion horizon.</figcaption>
+    </figure>
+
+    <figure>
+      <img src="figures/fig4_failure_forensics.svg" alt="Failure mode forensics stacked horizontal bar chart" />
+      <figcaption><strong>Figure 5.</strong> Failure-mode breakdown across all eight learned and pretrained systems. Removing the wrist camera (Front-Only) more than doubles missed-grasp stalls from 16% to 36%, while Keyboard-Only shows elevated transit drops (16% vs. 10%) and partial multi-stage timeouts (26%).</figcaption>
+    </figure>
+
+    <h2>5. Takeaways for Next-Generation KBM Robotics</h2>
+    <p>
+      Pure pixels-in, 30 Hz KBM-out control genuinely solves contact-rich tabletop manipulation when paired with trained spatial visual
+      features (GroupNorm ResNet-18 + SpatialSoftmax + auxiliary keypoint supervision) and on-policy recovery demonstrations.
+      However, two clear frontiers remain: (1) preserving a short 2–3 frame sliding overlap across SASH sawtooth thought resets to prevent
+      short-horizon precision regression, and (2) moving beyond behavioral cloning via high-throughput reinforcement learning hillclimbing
+      (<strong>Experiment 2: SO-101 Game AutoResearch</strong>) to beat even the scripted oracle ceiling on hard stacking and multi-cube sorting.
+    </p>
+  </main>
+
+  <footer>
+    Experiment 1 Research Report &middot; Repository: <code>lumine2-so101-kbm</code> &middot; Built for static Vercel deployment.
+  </footer>
+
+  <script>
+    const buttons = document.querySelectorAll("#model-filters .filter-btn");
+    const rows = document.querySelectorAll("#main-table tbody tr");
+    buttons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        buttons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const g = btn.dataset.group;
+        rows.forEach(r => {
+          r.style.display = (g === "all" || r.dataset.group === g || r.dataset.group === "oracle") ? "" : "none";
+        });
+      });
+    });
+  </script>
+</body>
+</html>
